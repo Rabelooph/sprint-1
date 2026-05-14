@@ -1,325 +1,327 @@
-/**
- * RIZOMA — script.js
- * Plataforma Educativa com CRUD de Anotações
- * Armazenamento: localStorage
- * Eventos: onload, onsubmit, onclick
- */
+/* =====================================================
+   RIZOMA — METAS FINANCEIRAS | script.js
+   CRUD completo com localStorage
+   ===================================================== */
 
-/* ======================
-   ESTADO GLOBAL
-====================== */
-const STORAGE_KEY = 'rizoma_notes';
-let notes = [];
+// ===================== ESTADO =====================
+let metas = JSON.parse(localStorage.getItem('rizoma_metas') || '[]');
+let filtroAtivo = 'todas';
+let emojiSelecionado = '🎯';
+let editEmojiSelecionado = '🎯';
 
-/* ======================
-   INICIALIZAÇÃO (onload)
-====================== */
-function init() {
-  loadNotes();
-  renderNotes();
-  updateCounters();
-  setupHamburger();
+// ===================== UTILS =====================
+function gerarId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2);
 }
 
-/* ======================
-   LOCAL STORAGE
-====================== */
-function loadNotes() {
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    notes = stored ? JSON.parse(stored) : [];
-  } catch (e) {
-    console.error('Erro ao carregar anotações:', e);
-    notes = [];
-  }
+function salvar() {
+  localStorage.setItem('rizoma_metas', JSON.stringify(metas));
 }
 
-function persistNotes() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
-  } catch (e) {
-    console.error('Erro ao salvar anotações:', e);
-  }
+function formatarMoeda(valor) {
+  return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 
-/* ======================
-   CREATE — Salvar nota
-====================== */
-function saveNote(event) {
-  event.preventDefault();
-
-  const titleInput = document.querySelector('#noteTitleInput');
-  const textInput  = document.querySelector('#noteTextInput');
-
-  const title = titleInput.value.trim();
-  const text  = textInput.value.trim();
-
-  // Validação de campo vazio
-  if (!text) {
-    showToast('⚠️ Escreva algo antes de salvar!');
-    textInput.focus();
-    textInput.classList.add('input-error');
-    setTimeout(() => textInput.classList.remove('input-error'), 1800);
-    return;
-  }
-
-  const newNote = {
-    id:    generateId(),
-    title: title || 'Sem título',
-    text:  text,
-    date:  formatDate(new Date()),
-  };
-
-  notes.unshift(newNote); // mais recente no topo
-  persistNotes();
-  renderNotes();
-  updateCounters();
-
-  // Limpar campos
-  titleInput.value = '';
-  textInput.value  = '';
-  titleInput.focus();
-
-  showToast('✅ Anotação salva com sucesso!');
+function formatarData(dataStr) {
+  if (!dataStr) return '—';
+  const [ano, mes, dia] = dataStr.split('-');
+  return `${dia}/${mes}/${ano}`;
 }
 
-/* ======================
-   READ — Renderizar notas
-====================== */
-function renderNotes() {
-  const list  = document.querySelector('#notesList');
-  const empty = document.querySelector('#notesEmpty');
-
-  // Limpar lista (mantendo o elemento vazio)
-  const existingItems = list.querySelectorAll('.note-item');
-  existingItems.forEach(item => item.remove());
-
-  if (notes.length === 0) {
-    empty.style.display = 'flex';
-    return;
-  }
-
-  empty.style.display = 'none';
-
-  notes.forEach(note => {
-    const item = createNoteElement(note);
-    list.appendChild(item);
-  });
+function calcularDiasRestantes(dataStr) {
+  if (!dataStr) return null;
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+  const alvo = new Date(dataStr + 'T00:00:00');
+  const diff = Math.ceil((alvo - hoje) / (1000 * 60 * 60 * 24));
+  return diff;
 }
 
-function createNoteElement(note) {
-  const item = document.createElement('div');
-  item.classList.add('note-item');
-  item.setAttribute('data-id', note.id);
-
-  // Header com título e ações
-  const header = document.createElement('div');
-  header.classList.add('note-item-header');
-
-  const titleEl = document.createElement('span');
-  titleEl.classList.add('note-item-title');
-  titleEl.textContent = note.title;
-
-  // Botões de ação
-  const actions = document.createElement('div');
-  actions.classList.add('note-item-actions');
-
-  const editBtn = document.createElement('button');
-  editBtn.classList.add('note-btn', 'edit');
-  editBtn.setAttribute('aria-label', 'Editar anotação');
-  editBtn.title = 'Editar';
-  editBtn.innerHTML = `
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-    </svg>`;
-  editBtn.addEventListener('click', () => editNote(note.id));
-
-  const deleteBtn = document.createElement('button');
-  deleteBtn.classList.add('note-btn', 'delete');
-  deleteBtn.setAttribute('aria-label', 'Excluir anotação');
-  deleteBtn.title = 'Excluir';
-  deleteBtn.innerHTML = `
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-      <polyline points="3 6 5 6 21 6"/>
-      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-      <path d="M10 11v6M14 11v6"/>
-      <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
-    </svg>`;
-  deleteBtn.addEventListener('click', () => deleteNote(note.id));
-
-  actions.appendChild(editBtn);
-  actions.appendChild(deleteBtn);
-  header.appendChild(titleEl);
-  header.appendChild(actions);
-
-  // Texto da anotação
-  const textEl = document.createElement('p');
-  textEl.classList.add('note-item-text');
-  textEl.textContent = note.text;
-
-  // Data
-  const dateEl = document.createElement('span');
-  dateEl.classList.add('note-item-date');
-  dateEl.textContent = note.date;
-
-  item.appendChild(header);
-  item.appendChild(textEl);
-  item.appendChild(dateEl);
-
-  return item;
+function mostrarMsg(tipo, texto) {
+  const el = document.getElementById('formMsg');
+  el.className = 'form-msg ' + tipo;
+  el.textContent = texto;
+  setTimeout(() => { el.className = 'form-msg'; el.textContent = ''; }, 3000);
 }
 
-/* ======================
-   UPDATE — Editar nota
-====================== */
-function editNote(id) {
-  const note = notes.find(n => n.id === id);
-  if (!note) return;
-
-  // Usar prompt nativo conforme requisito
-  const newTitle = prompt('Editar título:', note.title);
-  if (newTitle === null) return; // cancelou
-
-  const newText = prompt('Editar anotação:', note.text);
-  if (newText === null) return; // cancelou
-
-  if (!newText.trim()) {
-    showToast('⚠️ A anotação não pode ser vazia!');
-    return;
-  }
-
-  // Atualizar no array
-  const index = notes.findIndex(n => n.id === id);
-  notes[index] = {
-    ...note,
-    title: newTitle.trim() || 'Sem título',
-    text:  newText.trim(),
-    date:  note.date + ' (editado)',
-  };
-
-  persistNotes();
-  renderNotes();
-  updateCounters();
-  showToast('✏️ Anotação atualizada!');
-}
-
-/* ======================
-   DELETE — Excluir nota
-====================== */
-function deleteNote(id) {
-  const confirmed = confirm('Deseja excluir esta anotação?');
-  if (!confirmed) return;
-
-  notes = notes.filter(n => n.id !== id);
-
-  // Animação de saída antes de re-renderizar
-  const item = document.querySelector(`[data-id="${id}"]`);
-  if (item) {
-    item.style.transition = 'opacity 0.2s, transform 0.2s';
-    item.style.opacity    = '0';
-    item.style.transform  = 'translateX(-10px)';
-    setTimeout(() => {
-      persistNotes();
-      renderNotes();
-      updateCounters();
-    }, 200);
-  } else {
-    persistNotes();
-    renderNotes();
-    updateCounters();
-  }
-
-  showToast('🗑️ Anotação excluída!');
-}
-
-/* ======================
-   COUNTERS
-====================== */
-function updateCounters() {
-  const count      = notes.length;
-  const badge      = document.querySelector('#notesBadge');
-  const statsCount = document.querySelector('#notesCount');
-
-  if (badge)      badge.textContent      = count;
-  if (statsCount) statsCount.textContent = count;
-}
-
-/* ======================
-   HAMBURGER MENU
-====================== */
-function setupHamburger() {
-  const hamburger = document.querySelector('#hamburger');
-  const mobileNav = document.querySelector('#mobileNav');
-
-  if (!hamburger || !mobileNav) return;
-
-  hamburger.addEventListener('click', () => {
-    mobileNav.classList.toggle('open');
-    const isOpen = mobileNav.classList.contains('open');
-    hamburger.setAttribute('aria-expanded', isOpen);
-  });
-
-  // Fechar ao clicar em link
-  mobileNav.querySelectorAll('.nav-link').forEach(link => {
-    link.addEventListener('click', () => {
-      mobileNav.classList.remove('open');
+// ===================== EMOJI PICKER =====================
+function initEmojiPicker(containerId, onSelect) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  container.querySelectorAll('.emoji-opt').forEach(opt => {
+    opt.addEventListener('click', () => {
+      container.querySelectorAll('.emoji-opt').forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+      onSelect(opt.dataset.emoji);
     });
   });
 }
 
-/* ======================
-   TOAST NOTIFICATION
-====================== */
-let toastTimer = null;
-
-function showToast(message) {
-  const toast = document.querySelector('#toast');
-  if (!toast) return;
-
-  toast.textContent = message;
-  toast.classList.add('show');
-
-  if (toastTimer) clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    toast.classList.remove('show');
-  }, 2800);
-}
-
-/* ======================
-   UTILS
-====================== */
-function generateId() {
-  return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-}
-
-function formatDate(date) {
-  return date.toLocaleDateString('pt-BR', {
-    day:    '2-digit',
-    month:  '2-digit',
-    year:   'numeric',
-    hour:   '2-digit',
-    minute: '2-digit',
+function setEmojiPickerValue(containerId, emoji) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  container.querySelectorAll('.emoji-opt').forEach(opt => {
+    opt.classList.toggle('selected', opt.dataset.emoji === emoji);
   });
 }
 
-/* ======================
-   INPUT ERROR STYLE
-   (injetado dinamicamente)
-====================== */
-(function addErrorStyle() {
-  const style = document.createElement('style');
-  style.textContent = `
-    .input-error {
-      border-color: #b43c3c !important;
-      box-shadow: 0 0 0 3px rgba(180,60,60,0.12) !important;
-      animation: shake 0.35s ease;
+// ===================== CRIAR META =====================
+function criarMeta() {
+  const nome      = document.getElementById('inputNome').value.trim();
+  const valorAlvo = parseFloat(document.getElementById('inputValorAlvo').value);
+  const data      = document.getElementById('inputData').value;
+
+  if (!nome) { mostrarMsg('erro', 'Informe o nome da meta.'); return; }
+  if (!valorAlvo || valorAlvo <= 0) { mostrarMsg('erro', 'Informe um valor alvo válido.'); return; }
+
+  const novaMeta = {
+    id: gerarId(),
+    nome,
+    valorAlvo,
+    valorAtual: 0,
+    dataObjetivo: data || null,
+    emoji: emojiSelecionado,
+    criadaEm: new Date().toISOString()
+  };
+
+  metas.unshift(novaMeta);
+  salvar();
+  renderizarLista();
+  atualizarResumo();
+  mostrarMsg('ok', 'Meta criada com sucesso!');
+  limparForm();
+}
+
+// ===================== LIMPAR FORM =====================
+function limparForm() {
+  document.getElementById('inputNome').value = '';
+  document.getElementById('inputValorAlvo').value = '';
+  document.getElementById('inputData').value = '';
+  emojiSelecionado = '🎯';
+  setEmojiPickerValue('emojiPicker', '🎯');
+}
+
+// ===================== RENDERIZAR LISTA =====================
+function renderizarLista() {
+  const container = document.getElementById('listaMetas');
+  const emptyState = document.getElementById('emptyState');
+  const listFooter = document.getElementById('listFooter');
+
+  let filtradas = metas;
+  if (filtroAtivo === 'em-andamento') {
+    filtradas = metas.filter(m => m.valorAtual < m.valorAlvo);
+  } else if (filtroAtivo === 'concluidas') {
+    filtradas = metas.filter(m => m.valorAtual >= m.valorAlvo);
+  }
+
+  // Limpa apenas os itens, mantém emptyState
+  container.querySelectorAll('.meta-item').forEach(el => el.remove());
+
+  if (filtradas.length === 0) {
+    emptyState.style.display = 'block';
+    listFooter.style.display = 'none';
+    return;
+  }
+
+  emptyState.style.display = 'none';
+
+  filtradas.forEach(meta => {
+    const pct = Math.min(100, Math.round((meta.valorAtual / meta.valorAlvo) * 100));
+    const concluida = meta.valorAtual >= meta.valorAlvo;
+    const dias = calcularDiasRestantes(meta.dataObjetivo);
+
+    let diasTxt = '';
+    if (dias !== null) {
+      if (dias > 0) diasTxt = `• ${dias} dias restantes`;
+      else if (dias === 0) diasTxt = '• Vence hoje!';
+      else diasTxt = '• Prazo encerrado';
     }
-    @keyframes shake {
-      0%,100% { transform: translateX(0); }
-      20%,60%  { transform: translateX(-5px); }
-      40%,80%  { transform: translateX(5px); }
-    }
-  `;
-  document.head.appendChild(style);
-})();
+
+    const item = document.createElement('div');
+    item.className = 'meta-item';
+    item.dataset.id = meta.id;
+
+    item.innerHTML = `
+      <div class="meta-thumb">${meta.emoji || '🎯'}</div>
+      <div class="meta-body">
+        <div class="d-flex align-items-center gap-2">
+          <div class="meta-nome">${escapeHtml(meta.nome)}</div>
+          ${concluida ? '<span class="meta-badge-concluida">✓ Concluída</span>' : ''}
+        </div>
+        <div class="meta-info">
+          Alvo: <span>${formatarMoeda(meta.valorAlvo)}</span>
+          &nbsp;·&nbsp; Economizado: <span>${formatarMoeda(meta.valorAtual)}</span>
+          ${meta.dataObjetivo ? `&nbsp;·&nbsp; ${formatarData(meta.dataObjetivo)} ${diasTxt}` : ''}
+        </div>
+        <div class="meta-progress-wrap">
+          <div class="meta-progress-bar-bg">
+            <div class="meta-progress-bar-fill ${concluida ? 'completa' : ''}"
+                 style="width:${pct}%"></div>
+          </div>
+          <div class="meta-progress-pct">${pct}%</div>
+          <button class="meta-btn-progresso" onclick="abrirModalProgresso('${meta.id}')">
+            + Atualizar
+          </button>
+        </div>
+      </div>
+      <div class="meta-actions">
+        <button class="act-btn act-edit" title="Editar" onclick="abrirModalEditar('${meta.id}')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"
+                  stroke="${meta.valorAtual >= meta.valorAlvo ? '#5ecf5e' : '#F2D98A'}"
+                  stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"
+                  stroke="${meta.valorAtual >= meta.valorAlvo ? '#5ecf5e' : '#F2D98A'}"
+                  stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <button class="act-btn act-del" title="Excluir" onclick="abrirModalExcluir('${meta.id}')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"
+                  stroke="rgba(255,255,255,0.6)" stroke-width="1.5"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    `;
+
+    container.appendChild(item);
+  });
+
+  // Rodapé com total economizado
+  const totalEconomizado = filtradas.reduce((s, m) => s + m.valorAtual, 0);
+  const totalAlvo = filtradas.reduce((s, m) => s + m.valorAlvo, 0);
+  document.getElementById('listFooterLabel').textContent =
+    `Total economizado — ${filtradas.length} meta${filtradas.length > 1 ? 's' : ''} de ${formatarMoeda(totalAlvo)} alvo`;
+  document.getElementById('listFooterValue').textContent = formatarMoeda(totalEconomizado);
+  listFooter.style.display = 'flex';
+}
+
+function escapeHtml(str) {
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+// ===================== RESUMO =====================
+function atualizarResumo() {
+  const total     = metas.reduce((s, m) => s + m.valorAlvo, 0);
+  const econ      = metas.reduce((s, m) => s + m.valorAtual, 0);
+  const concl     = metas.filter(m => m.valorAtual >= m.valorAlvo).length;
+  const progMedia = metas.length
+    ? Math.round(metas.reduce((s, m) => s + Math.min(100, (m.valorAtual / m.valorAlvo) * 100), 0) / metas.length)
+    : 0;
+
+  document.getElementById('sumTotal').textContent = formatarMoeda(total);
+  document.getElementById('sumTotalSub').textContent = `${metas.length} meta${metas.length !== 1 ? 's' : ''} criada${metas.length !== 1 ? 's' : ''}`;
+
+  document.getElementById('sumEconomizado').textContent = formatarMoeda(econ);
+  document.getElementById('sumEconSub').textContent = 'valor acumulado';
+
+  document.getElementById('sumConcluidas').textContent = concl;
+  document.getElementById('sumConclSub').textContent = `de ${metas.length} no total`;
+
+  document.getElementById('sumProgresso').textContent = `${progMedia}%`;
+  document.getElementById('sumProgSub').textContent = 'média de progresso';
+  document.getElementById('sumProgressBar').style.width = `${progMedia}%`;
+}
+
+// ===================== MODAL PROGRESSO =====================
+function abrirModalProgresso(id) {
+  const meta = metas.find(m => m.id === id);
+  if (!meta) return;
+  document.getElementById('modalMetaId').value = id;
+  document.getElementById('modalValorAtualInput').value = meta.valorAtual || '';
+  new bootstrap.Modal(document.getElementById('modalValorAtual')).show();
+}
+
+document.getElementById('btnSalvarValorAtual').addEventListener('click', () => {
+  const id    = document.getElementById('modalMetaId').value;
+  const valor = parseFloat(document.getElementById('modalValorAtualInput').value);
+  const idx   = metas.findIndex(m => m.id === id);
+  if (idx === -1 || isNaN(valor) || valor < 0) return;
+
+  metas[idx].valorAtual = valor;
+  salvar();
+  renderizarLista();
+  atualizarResumo();
+  bootstrap.Modal.getInstance(document.getElementById('modalValorAtual')).hide();
+});
+
+// ===================== MODAL EDITAR =====================
+function abrirModalEditar(id) {
+  const meta = metas.find(m => m.id === id);
+  if (!meta) return;
+  document.getElementById('editId').value         = id;
+  document.getElementById('editNome').value       = meta.nome;
+  document.getElementById('editValorAlvo').value  = meta.valorAlvo;
+  document.getElementById('editDataObjetivo').value = meta.dataObjetivo || '';
+  editEmojiSelecionado = meta.emoji || '🎯';
+  setEmojiPickerValue('editEmojiPicker', editEmojiSelecionado);
+  new bootstrap.Modal(document.getElementById('modalEditar')).show();
+}
+
+document.getElementById('btnSalvarEdicao').addEventListener('click', () => {
+  const id    = document.getElementById('editId').value;
+  const nome  = document.getElementById('editNome').value.trim();
+  const valor = parseFloat(document.getElementById('editValorAlvo').value);
+  const data  = document.getElementById('editDataObjetivo').value;
+  const idx   = metas.findIndex(m => m.id === id);
+  if (idx === -1 || !nome || !valor || valor <= 0) return;
+
+  metas[idx].nome         = nome;
+  metas[idx].valorAlvo    = valor;
+  metas[idx].dataObjetivo = data || null;
+  metas[idx].emoji        = editEmojiSelecionado;
+  salvar();
+  renderizarLista();
+  atualizarResumo();
+  bootstrap.Modal.getInstance(document.getElementById('modalEditar')).hide();
+});
+
+// ===================== MODAL EXCLUIR =====================
+function abrirModalExcluir(id) {
+  const meta = metas.find(m => m.id === id);
+  if (!meta) return;
+  document.getElementById('excluirId').value   = id;
+  document.getElementById('excluirNome').textContent = meta.nome;
+  new bootstrap.Modal(document.getElementById('modalExcluir')).show();
+}
+
+document.getElementById('btnConfirmarExclusao').addEventListener('click', () => {
+  const id  = document.getElementById('excluirId').value;
+  metas     = metas.filter(m => m.id !== id);
+  salvar();
+  renderizarLista();
+  atualizarResumo();
+  bootstrap.Modal.getInstance(document.getElementById('modalExcluir')).hide();
+});
+
+// ===================== FILTROS =====================
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    filtroAtivo = btn.dataset.filter;
+    renderizarLista();
+  });
+});
+
+// ===================== BINDINGS FORM =====================
+document.getElementById('btnCriarMeta').addEventListener('click', criarMeta);
+
+document.getElementById('btnLimpar').addEventListener('click', limparForm);
+
+// Enter no form cria meta
+['inputNome', 'inputValorAlvo', 'inputData'].forEach(id => {
+  document.getElementById(id).addEventListener('keydown', e => {
+    if (e.key === 'Enter') criarMeta();
+  });
+});
+
+// ===================== INIT =====================
+initEmojiPicker('emojiPicker', emoji => { emojiSelecionado = emoji; });
+initEmojiPicker('editEmojiPicker', emoji => { editEmojiSelecionado = emoji; });
+
+renderizarLista();
+atualizarResumo();
