@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rizoma — Plataforma Educativa</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body onload="init()">
+ 
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-dot"></span>
+        <span class="logo-text">rizoma</span>
+      </div>
+      <nav class="nav">
+        <a href="#" class="nav-link active">Home</a>
+        <a href="#" class="nav-link">Módulos</a>
+        <a href="#" class="nav-link">Simulações</a>
+        <a href="#" class="nav-link">Categorias</a>
+      </nav>
+      <div class="header-right">
+        <div class="avatar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </div>
+        <button class="hamburger" id="hamburger" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav">
+      <a href="#" class="nav-link">Home</a>
+      <a href="#" class="nav-link">Módulos</a>
+      <a href="#" class="nav-link">Simulações</a>
+      <a href="#" class="nav-link">Categorias</a>
+    </nav>
+  </header>
+ 
+  <!-- HERO SECTION -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-badge">Módulo Educativo</div>
+      <h1 class="hero-title">Meus <em>Estudos</em></h1>
+      <p class="hero-subtitle">Acompanhe seu progresso e anote o que aprendeu</p>
+    </div>
+  </section>
+ 
+  <!-- STATS BAR -->
+  <section class="stats-bar">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">Módulos</span>
+          <span class="stat-value">4</span>
+          <span class="stat-sub">disponíveis</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Lições</span>
+          <span class="stat-value">12</span>
+          <span class="stat-sub">no total</span>
+        </div>
+        <div class="stat-card accent">
+          <span class="stat-label">Progresso</span>
+          <span class="stat-value">40%</span>
+          <span class="stat-sub">concluído</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Anotações</span>
+          <span class="stat-value" id="notesCount">0</span>
+          <span class="stat-sub">salvas</span>
+        </div>
+      </div>
+    </div>
+  </section>
+ 
+  <!-- MAIN CONTENT -->
+  <main class="main container">
+ 
+    <!-- LEFT: EDUCATIONAL MODULE -->
+    <section class="edu-section">
+      <div class="section-header">
+        <div class="section-tag">Conteúdo Educativo</div>
+        <h2 class="section-title">Educação Financeira</h2>
+        <p class="section-desc">Fundamentos para uma vida financeira saudável e próspera.</p>
+      </div>
+ 
+      <!-- Concept Key Box -->
+      <div class="concept-box">
+        <div class="concept-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/>
+          </svg>
+        </div>
+        <div>
+          <span class="concept-label">Conceito-Chave</span>
+          <p class="concept-text">O <strong>orçamento pessoal</strong> é a ferramenta mais poderosa para transformar sua relação com o dinheiro — ele te dá clareza sobre onde cada real está indo.</p>
+        </div>
+      </div>
+ 
+      <!-- Lesson Cards -->
+      <div class="lessons-grid">
+ 
+        <div class="lesson-card">
+          <div class="lesson-number">01</div>
+          <div class="lesson-content">
+            <h3 class="lesson-title">O que é Orçamento?</h3>
+            <p class="lesson-text">Um orçamento é um plano financeiro que registra todas as suas receitas e despesas em um determinado período. Ele funciona como um mapa: sem ele, você anda às cegas com seu dinheiro.</p>
+            <p class="lesson-text">Ter um orçamento bem estruturado permite identificar gastos desnecessários, planejar economias e estabelecer metas financeiras realistas.</p>
+            <div class="lesson-highlight">
+              <span class="highlight-icon">💡</span>
+              <span>Pessoas que planejam seus gastos economizam, em média, <strong>30% mais</strong> do que as que não planejam.</span>
+            </div>
+          </div>
+        </div>
+ 
+        <div class="lesson-card">
+          <div class="lesson-number">02</div>
+          <div class="lesson-content">
+            <h3 class="lesson-title">A Regra 50-30-20</h3>
+            <p class="lesson-text">Uma das estratégias mais populares de orçamento divide sua renda em três categorias fundamentais:</p>
+            <div class="rule-grid">
+              <div class="rule-item green">
+                <span class="rule-pct">50%</span>
+                <span class="rule-name">Necessidades</span>
+                <span class="rule-desc">Aluguel, contas, alimentação</span>
+              </div>
+              <div class="rule-item gold">
+                <span class="rule-pct">30%</span>
+                <span class="rule-name">Desejos</span>
+                <span class="rule-desc">Lazer, viagens, restaurantes</span>
+              </div>
+              <div class="rule-item dark">
+                <span class="rule-pct">20%</span>
+                <span class="rule-name">Poupança</span>
+                <span class="rule-desc">Investimentos, reserva</span>
+              </div>
+            </div>
+          </div>
+        </div>
+ 
+        <div class="lesson-card">
+          <div class="lesson-number">03</div>
+          <div class="lesson-content">
+            <h3 class="lesson-title">Reserva de Emergência</h3>
+            <p class="lesson-text">A reserva de emergência é o alicerce da sua saúde financeira. Ela protege você de imprevistos sem precisar recorrer a empréstimos ou crédito rotativo.</p>
+            <div class="steps-list">
+              <div class="step"><span class="step-dot"></span><span>Calcule seus gastos mensais essenciais</span></div>
+              <div class="step"><span class="step-dot"></span><span>Multiplique por 6 (mínimo recomendado)</span></div>
+              <div class="step"><span class="step-dot"></span><span>Invista em aplicações de alta liquidez</span></div>
+              <div class="step"><span class="step-dot"></span><span>Nunca use para gastos planejados</span></div>
+            </div>
+          </div>
+        </div>
+ 
+        <div class="lesson-card">
+          <div class="lesson-number">04</div>
+          <div class="lesson-content">
+            <h3 class="lesson-title">Investimentos para Iniciantes</h3>
+            <p class="lesson-text">Investir é fazer o seu dinheiro trabalhar por você. Com a Selic atual, existem opções seguras e rentáveis acessíveis a qualquer pessoa.</p>
+            <div class="invest-table">
+              <div class="invest-row header">
+                <span>Tipo</span><span>Risco</span><span>Liquidez</span>
+              </div>
+              <div class="invest-row">
+                <span>Tesouro Selic</span><span class="tag low">Baixo</span><span>Diária</span>
+              </div>
+              <div class="invest-row">
+                <span>CDB 100% CDI</span><span class="tag low">Baixo</span><span>No venc.</span>
+              </div>
+              <div class="invest-row">
+                <span>Fundos DI</span><span class="tag med">Médio</span><span>D+1</span>
+              </div>
+              <div class="invest-row">
+                <span>Ações</span><span class="tag high">Alto</span><span>D+2</span>
+              </div>
+            </div>
+          </div>
+        </div>
+ 
+      </div>
+    </section>
+ 
+    <!-- RIGHT: NOTES SECTION -->
+    <aside class="notes-section">
+      <div class="notes-card">
+        <div class="notes-header">
+          <div class="notes-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="notes-title">Minhas Anotações</h2>
+            <p class="notes-subtitle">Registre seus aprendizados</p>
+          </div>
+        </div>
+ 
+        <!-- Add Note Form -->
+        <form class="note-form" id="noteForm" onsubmit="saveNote(event)">
+          <div class="form-group">
+            <label class="form-label" for="noteTitleInput">Título</label>
+            <input
+              type="text"
+              id="noteTitleInput"
+              class="form-input"
+              placeholder="Ex: Regra 50-30-20"
+              maxlength="60"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="noteTextInput">Anotação</label>
+            <textarea
+              id="noteTextInput"
+              class="form-textarea"
+              placeholder="Escreva o que aprendeu hoje..."
+              rows="4"
+            ></textarea>
+          </div>
+          <button type="submit" class="btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            Salvar Nota
+          </button>
+        </form>
+ 
+        <!-- Notes List -->
+        <div class="notes-list-header">
+          <span>Anotações salvas</span>
+          <span class="notes-badge" id="notesBadge">0</span>
+        </div>
+        <div class="notes-list" id="notesList">
+          <div class="notes-empty" id="notesEmpty">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+            </svg>
+            <p>Nenhuma anotação ainda.<br/>Comece escrevendo acima!</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+ 
+  </main>
+ 
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <div class="logo">
+          <span class="logo-dot"></span>
+          <span class="logo-text">rizoma</span>
+        </div>
+        <p class="footer-desc">Plataforma educativa para transformar sua relação com o conhecimento e as finanças.</p>
+      </div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <span class="footer-col-title">Módulos</span>
+          <a href="#">Orçamento</a>
+          <a href="#">Investimentos</a>
+          <a href="#">Reserva</a>
+          <a href="#">Metas</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-col-title">Recursos</span>
+          <a href="#">Simulações</a>
+          <a href="#">Calculadora</a>
+          <a href="#">Relatórios</a>
+          <a href="#">Suporte</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-col-title">Conta</span>
+          <a href="#">Perfil</a>
+          <a href="#">Configurações</a>
+          <a href="#">Privacidade</a>
+          <a href="#">Sair</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bar">
+      <span>© 2026 Rizoma — Plataforma Educativa. Todos os direitos reservados.</span>
+    </div>
+  </footer>
+ 
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast" id="toast"></div>
+ 
+  <script src="script.js"></script>
+</body>
+</html>
